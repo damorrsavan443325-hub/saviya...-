@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAMIYA × SHIVUU — Happy New Year 2027</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      background: #0a0a0a;
+      color: #fff;
+    }
+
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px 96px;
+      opacity: 0;
+      transform: scale(0.95) translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.22,1,.36,1);
+      pointer-events: none;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Slide 1: Black & Golden — Luxury Welcome */
+    .s1 {
+      background: radial-gradient(circle at top, #2a210f 0%, #090806 65%, #000 100%);
+      color: #f7d774;
+    }
+    .s1 .badge {
+      border: 1px solid rgba(247,215,116,0.5);
+      padding: 6px 16px;
+      border-radius: 999px;
+      letter-spacing: 3px;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      animation: pulseGold 2.2s infinite;
+    }
+    @keyframes pulseGold {
+      0%,100% { box-shadow: 0 0 10px rgba(247,215,116,0.2); }
+      50% { box-shadow: 0 0 26px rgba(247,215,116,0.6); }
+    }
+    .s1 h1 { font-size: clamp(32px, 7vw, 60px); letter-spacing: 2px; }
+    .s1 p { color: #f5e6b3; max-width: 480px; margin-top: 14px; font-size: 18px; line-height: 1.6; }
+
+    /* Slide 2: Purple Galaxy — Sky Lantern & Crackers */
+    .s2 {
+      background: radial-gradient(circle at 30% 20%, #4b1d7a 0%, #1d0c38 45%, #090414 100%);
+      color: #f3e8ff;
+    }
+    .countdown {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+      z-index: 4;
+    }
+    .cd-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(216,180,254,0.35);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 12px 16px;
+      min-width: 72px;
+    }
+    .cd-box span { display: block; font-size: 26px; font-weight: 700; color: #e9d5ff; }
+    .cd-box small { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.8; }
+
+    /* Lantern (Diwali Gubaro) */
+    .lantern-stage {
+      position: relative;
+      height: 170px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 18px;
+      z-index: 4;
+    }
+    .lantern {
+      position: relative;
+      width: 76px;
+      height: 98px;
+      background: radial-gradient(circle at 50% 65%, #fff3b0 0%, #ff9f1c 55%, #d64933 100%);
+      border-radius: 36px 36px 20px 20px;
+      box-shadow: 0 0 28px rgba(255,159,28,0.65), inset 0 -10px 18px rgba(214,73,51,0.5);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .lantern::before {
+      content: '';
+      position: absolute;
+      inset: 10px 14px;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 24px;
+      pointer-events: none;
+    }
+    .lantern .flame {
+      width: 14px;
+      height: 20px;
+      background: radial-gradient(circle at 50% 70%, #fff 0%, #ffd166 55%, #ff5400 100%);
+      border-radius: 50% 50% 45% 45%;
+      box-shadow: 0 0 18px #ffd166;
+      opacity: 0;
+      transform: scale(0.4);
+      transition: all 0.4s ease;
+    }
+    .lantern.lit .flame {
+      opacity: 1;
+      transform: scale(1);
+      animation: flicker 0.18s infinite alternate;
+    }
+    @keyframes flicker {
+      from { transform: scale(1) rotate(-3deg); }
+      to { transform: scale(1.12) rotate(3deg); }
+    }
+    .lantern.fly {
+      animation: flyUp 4.6s cubic-bezier(.22,.6,.35,1) forwards;
+    }
+    @keyframes flyUp {
+      0%   { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+      25%  { transform: translateY(-40px) scale(1.04) rotate(2deg); opacity: 1; }
+      60%  { transform: translateY(-280px) scale(0.65) rotate(-3deg); opacity: 0.95; }
+      100% { transform: translateY(-620px) scale(0.28) rotate(4deg); opacity: 0; }
+    }
+    .launch-btn {
+      margin-top: 16px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, #ff9f1c, #ff5400);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255,107,0,0.4);
+      z-index: 4;
+    }
+    .launch-btn:hover { transform: scale(1.04); }
+
+    /* Slide 3: Red & Pink — SAMIYA ♥ SHIVUU */
+    .s3 {
+      background: linear-gradient(135deg, #4a041a 0%, #9d174d 50%, #ec4899 100%);
+      color: #fff;
+    }
+    .names-hero {
+      font-size: clamp(34px, 8vw, 64px);
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      animation: floatY 3s ease-in-out infinite;
+    }
+    .heart-beat {
+      display: inline-block;
+      color: #ffe4e6;
+      animation: beat 1.2s infinite;
+      margin: 0 8px;
+    }
+    @keyframes beat {
+      0%,100% { transform: scale(1); }
+      25% { transform: scale(1.22); }
+      50% { transform: scale(1); }
+      75% { transform: scale(1.18); }
+    }
+    @keyframes floatY {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Slide 4: White & Pastel — Cute Photo Memories */
+    .s4 {
+      background: linear-gradient(135deg, #fff1f2 0%, #fdf4ff 50%, #eff6ff 100%);
+      color: #334155;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(90px, 140px));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .polaroid {
+      background: #fff;
+      padding: 8px 8px 22px;
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(15,23,42,0.12);
+      transform: rotate(var(--r, -2deg));
+      transition: transform 0.3s ease;
+    }
+    .polaroid:hover { transform: scale(1.06) rotate(0deg); }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #f1f5f9;
+      display: block;
+    }
+    .polaroid span { font-size: 11px; color: #64748b; display: block; margin-top: 6px; }
+
+    /* Slide 5: Dark Blue — Heartfelt Message */
+    .s5 {
+      background: radial-gradient(circle at bottom, #1e3a8a 0%, #0f172a 55%, #020617 100%);
+      color: #e2e8f0;
+    }
+    .letter {
+      max-width: 560px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(147,197,253,0.28);
+      border-radius: 22px;
+      padding: 28px 24px;
+      backdrop-filter: blur(10px);
+      line-height: 1.75;
+      font-size: 17px;
+      margin-top: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+
+    /* Slide 6: Colorful Fireworks — Happy New Year 2027 */
+    .s6 {
+      background: radial-gradient(circle at center, #1e1b4b 0%, #09090b 75%);
+      color: #fff;
+    }
+    .rainbow-text {
+      font-size: clamp(32px, 7vw, 62px);
+      font-weight: 900;
+      background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff);
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: hue 4s linear infinite;
+    }
+    @keyframes hue { to { filter: hue-rotate(360deg); } }
+
+    h2 { font-size: clamp(26px, 5vw, 42px); margin-bottom: 10px; }
+    .sub { opacity: 0.9; font-size: 16px; max-width: 500px; line-height: 1.5; }
+
+    /* Top Music Button */
+    .music-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      backdrop-filter: blur(8px);
+      padding: 9px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    /* Bottom Controls */
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+    .controls button {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .controls button:hover { background: rgba(255,255,255,0.28); }
+    .progress { font-size: 13px; min-width: 48px; text-align: center; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <canvas id="fx"></canvas>
+
+  <button class="music-btn" id="musicBtn">♪ Play Music</button>
+  <!-- Replace the src below with your song MP3 file -->
+  <audio id="bgm" loop src="song.mp3"></audio>
+
+  <div class="deck">
+    <!-- Slide 1: Black & Golden -->
+    <section class="slide s1 active">
+      <div class="badge">New Year 2027</div>
+      <h1>SAMIYA × SHIVUU</h1>
+      <p>A special little surprise crafted just for you. Put on the music, sit back, and tap Next to begin our 2027 journey.</p>
+    </section>
+
+    <!-- Slide 2: Purple Galaxy + Sky Lantern & Crackers -->
+    <section class="slide s2">
+      <h2>Make a Wish for 2027</h2>
+      <p class="sub">Light the sky lantern and watch it fly up with fireworks!</p>
+
+      <div class="countdown" id="countdown">
+        <div class="cd-box"><span id="d">00</span><small>Days</small></div>
+        <div class="cd-box"><span id="h">00</span><small>Hours</small></div>
+        <div class="cd-box"><span id="m">00</span><small>Mins</small></div>
+        <div class="cd-box"><span id="s">00</span><small>Secs</small></div>
+      </div>
+
+      <div class="lantern-stage">
+        <div class="lantern" id="lantern" title="Tap to light!">
+          <div class="flame"></div>
+        </div>
+      </div>
+      <button class="launch-btn" id="launchBtn">🔥 Light Lantern &amp; Crackers</button>
+    </section>
+
+    <!-- Slide 3: Red & Pink -->
+    <section class="slide s3">
+      <p class="sub" style="letter-spacing:2px; text-transform:uppercase; margin-bottom:14px;">Good Vibes Only</p>
+      <div class="names-hero">SAMIYA <span class="heart-beat">✨</span> SHIVUU</div>
+      <p class="sub" style="margin-top:16px;">Thank you for making 2026 brighter with good laughs and great conversations.</p>
+    </section>
+
+    <!-- Slide 4: White & Pastel -->
+    <section class="slide s4">
+      <h2>Our Cute Memories</h2>
+      <p class="sub">Replace <code>photo1.jpg</code>, <code>photo2.jpg</code>, <code>photo3.jpg</code> with your real photos.</p>
+      <div class="photo-grid">
+        <div class="polaroid" style="--r:-4deg">
+          <img src="photo1.jpg" alt="Memory 1" onerror="this.style.background='#fce7f3'; this.alt='Add photo1.jpg';" />
+          <span>Memory 01</span>
+        </div>
+        <div class="polaroid" style="--r:2deg">
+          <img src="photo2.jpg" alt="Memory 2" onerror="this.style.background='#e0e7ff'; this.alt='Add photo2.jpg';" />
+          <span>Memory 02</span>
+        </div>
+        <div class="polaroid" style="--r:-2deg">
+          <img src="photo3.jpg" alt="Memory 3" onerror="this.style.background='#dcfce7'; this.alt='Add photo3.jpg';" />
+          <span>Memory 03</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Dark Blue -->
+    <section class="slide s5">
+      <h2>A Note From Shivuu</h2>
+      <div class="letter">
+        Dear Samiya,<br><br>
+        As 2027 begins, I just want to wish you all the happiness, peace, and success in the world.
+        It’s always great talking to you and sharing laughs.
+        May this new year bring you endless smiles and every dream you’ve been working for.<br><br>
+        <strong>— Best wishes, Shivuu</strong>
+      </div>
+    </section>
+
+    <!-- Slide 6: Colorful Fireworks -->
+    <section class="slide s6">
+      <div class="rainbow-text">Happy New Year 2027!</div>
+      <p class="sub" style="margin-top:16px; font-size:18px;">Cheers to more laughter, more memories, and an awesome year ahead for <strong>Samiya &amp; Shivuu</strong>.</p>
+      <button onclick="goTo(0)" style="margin-top:26px; padding:12px 24px; border-radius:999px; border:none; background:#fff; color:#111; font-weight:700; cursor:pointer;">Replay from Start</button>
+    </section>
+  </div>
+
+  <div class="controls">
+    <button id="prevBtn">Prev</button>
+    <span class="progress" id="progress">1 / 6</span>
+    <button id="nextBtn">Next</button>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const progress = document.getElementById('progress');
+    let current = 0;
+    let crackerBurstMode = false;
+
+    const lantern = document.getElementById('lantern');
+    const launchBtn = document.getElementById('launchBtn');
+
+    function resetLantern() {
+      lantern.classList.remove('lit', 'fly');
+      launchBtn.textContent = '🔥 Light Lantern & Crackers';
+      crackerBurstMode = false;
+    }
+
+    function launchLantern() {
+      if (lantern.classList.contains('fly')) {
+        resetLantern();
+        return;
+      }
+      lantern.classList.add('lit');
+      launchBtn.textContent = '✨ Flying with Fireworks... (Tap to Reset)';
+      setTimeout(() => {
+        lantern.classList.add('fly');
+        crackerBurstMode = true;
+        // Immediate crackers burst
+        for (let b = 0; b < 4; b++) {
+          setTimeout(() => spawnFirework(), b * 320);
+        }
+      }, 450);
+    }
+
+    launchBtn.onclick = launchLantern;
+    lantern.onclick = launchLantern;
+
+    function goTo(n) {
+      current = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      progress.textContent = `${current + 1} / ${slides.length}`;
+      particles.length = 0;
+      if (current !== 1) crackerBurstMode = false;
+    }
+
+    document.getElementById('nextBtn').onclick = () => goTo(current + 1);
+    document.getElementById('prevBtn').onclick = () => goTo(current - 1);
+
+    // Swipe support for mobile
+    let startX = 0;
+    document.addEventListener('touchstart', e => startX = e.touches[0].clientX);
+    document.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (dx < -50) goTo(current + 1);
+      if (dx > 50) goTo(current - 1);
+    });
+
+    // Music toggle
+    const bgm = document.getElementById('bgm');
+    const musicBtn = document.getElementById('musicBtn');
+    musicBtn.onclick = async () => {
+      if (bgm.paused) {
+        try {
+          await bgm.play();
+          musicBtn.textContent = '⏸ Pause Music';
+        } catch {
+          alert('Add a song.mp3 file in the same folder as index.html to play music.');
+        }
+      } else {
+        bgm.pause();
+        musicBtn.textContent = '♪ Play Music';
+      }
+    };
+
+    // Countdown to Jan 1, 2027 00:00:00
+    const target = new Date('2027-01-01T00:00:00').getTime();
+    function updateCountdown() {
+      const diff = Math.max(0, target - Date.now());
+      document.getElementById('d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('h').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      document.getElementById('m').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      document.getElementById('s').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Canvas animations
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const particles = [];
+    function spawnFirework() {
+      const cx = Math.random() * W * 0.76 + W * 0.12;
+      const cy = Math.random() * H * 0.42 + H * 0.08;
+      const hue = Math.random() * 360;
+      for (let i = 0; i < 28; i++) {
+        const ang = (Math.PI * 2 * i) / 28;
+        const sp = Math.random() * 3.2 + 1.4;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+          r: 2.6, life: 1,
+          color: `hsl(${hue},95%,65%)`,
+          type: 'firework'
+        });
+      }
+    }
+
+    function spawn() {
+      if (current === 0) {
+        particles.push({ x: Math.random()*W, y: H+10, vx: (Math.random()-0.5)*0.6, vy: -Math.random()*1.2-0.4, r: Math.random()*2.5+1, life: 1, color: '#f7d774', type: 'dot' });
+      } else if (current === 1) {
+        particles.push({ x: Math.random()*W, y: Math.random()*H, vx: 0, vy: -0.2, r: Math.random()*2+0.8, life: 1, color: '#e9d5ff', type: 'dot' });
+        if (crackerBurstMode && Math.random() < 0.07) spawnFirework();
+      } else if (current === 2) {
+        particles.push({ x: Math.random()*W, y: H+20, vx: (Math.random()-0.5)*1, vy: -Math.random()*1.8-0.8, r: Math.random()*8+10, life: 1, color: '#fbcfe8', type: 'heart' });
+      } else if (current === 3) {
+        const cols = ['#f9a8d4', '#a5b4fc', '#fde68a', '#99f6e4'];
+        particles.push({ x: Math.random()*W, y: -10, vx: (Math.random()-0.5)*1.2, vy: Math.random()*1.5+0.6, r: Math.random()*4+2, life: 1, color: cols[Math.floor(Math.random()*cols.length)], type: 'dot' });
+      } else if (current === 4) {
+        particles.push({ x: Math.random()*W, y: H+10, vx: (Math.random()-0.5)*0.5, vy: -Math.random()*0.8-0.2, r: Math.random()*3+1.5, life: 1, color: '#93c5fd', type: 'dot' });
+      } else if (current === 5 && Math.random() < 0.08) {
+        spawnFirework();
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      if (particles.length < 110) spawn();
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        const isFW = p.type === 'firework';
+        p.life -= (isFW ? 0.017 : 0.005);
+        if (isFW) p.vy += 0.04;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        if (p.type === 'heart') {
+          ctx.font = `${p.r}px serif`;
+          ctx.fillText('✨', p.x, p.y);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
